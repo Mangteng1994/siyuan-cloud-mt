@@ -1,0 +1,4 @@
+interface:
+  display_name: "SiYuan Cloud Maintenance"
+  short_description: "Diagnose, fix, verify, and push SiYuan Cloud repairs"
+  default_prompt: "Use $siyuan-cloud-maintenance to diagnose and repair this SiYuan Cloud issue, verify the package, and push without creating a PR."
