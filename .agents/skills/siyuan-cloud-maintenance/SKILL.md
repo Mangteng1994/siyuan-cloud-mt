@@ -1,6 +1,6 @@
 ---
 name: siyuan-cloud-maintenance
-description: Diagnose, repair, verify, version, package, commit, and push runtime fixes for the siyuan-cloud-mt SiYuan plugin without creating or updating pull requests. Use for provider failures such as 123Pan HTTP 403 or 50002, PDF/EPUB preview or download failures, suspected post-sync regressions, cloud API compatibility changes, and requests to publish a tested fix only to the user's fork.
+description: Diagnose and minimally repair, verify, version, package, commit, and push runtime fixes for the siyuan-cloud-mt SiYuan plugin without creating or updating pull requests. Use for provider failures such as 123Pan HTTP 403 or 50002, PDF/EPUB preview or download failures, suspected post-sync regressions, cloud API compatibility changes, and requests to publish a strictly scoped tested fix only to the user's fork.
 ---
 
 # SiYuan Cloud Maintenance
@@ -38,6 +38,21 @@ Repair plugin defects from evidence, preserve compatibility, and stop the publis
 4. Inspect logs, browser network requests, and provider responses. Redact passwords, access tokens, cookies, authorization headers, and signed query values from output and fixtures.
 5. When provider behavior may have changed, verify the current official client or documentation using primary sources.
 
+## Bound changes to the proven problem
+
+1. Do not modify code until evidence identifies the root cause and affected execution path.
+2. Before editing, state the allowed change set: each intended file, the behavior it controls, and why changing it is necessary.
+3. Limit implementation to the smallest complete set of directly related artifacts:
+   - the production code that causes the failure;
+   - the nearest regression test that proves the failure and intended behavior;
+   - version manifests and generated package only when the user explicitly requests a distinguishable build.
+4. Do not perform opportunistic refactors, renames, formatting passes, dependency upgrades, documentation rewrites, release-note edits, or cleanup unrelated to the proven failure.
+5. Do not fix unrelated defects discovered during investigation. Report them separately and leave them unchanged unless the user explicitly expands the scope.
+6. When an unrelated test or lint failure appears, establish whether the scoped change caused it. Do not edit unrelated files merely to make the full suite green.
+7. Preserve all pre-existing user changes. If they overlap the required fix, adapt the patch or stop and ask rather than reverting them.
+8. If the smallest correct fix requires a broader public API or architectural change, explain the additional scope and obtain user direction before proceeding.
+9. Before committing, inspect `git diff --name-only`, `git diff --stat`, and the complete diff. Justify every changed file against the allowed change set and exclude anything else from staging.
+
 ## Check 123Pan download failures
 
 For HTTP 403, code `1010`, or `download err: 50002`:
@@ -54,7 +69,7 @@ For HTTP 403, code `1010`, or `download err: 50002`:
 ## Implement the root fix
 
 1. Add or update a regression test that fails against the old behavior.
-2. Make the smallest complete driver or route change.
+2. Make the smallest complete driver or route change and keep it inside the declared change set.
 3. Prefer the provider's current API path and response contract.
 4. Retain the existing legacy endpoint and alternate host as a compatibility fallback when safe.
 5. Validate constructed URLs and allow only HTTP or HTTPS protocols.
